@@ -1,5 +1,6 @@
 packages:
   pacman:
+    - efibootmgr
     - openrgb
     - tailscale
     - wl-clipboard

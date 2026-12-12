@@ -26,6 +26,7 @@ The other target's details stay in the config, so switching back asks nothing.
 | `.chezmoidata/packages.yaml` | Packages installed from the repos (`packages.pacman`) |
 | `system/` | Files copied to `/` (e.g. `system/etc/xbindkeysrc` → `/etc/xbindkeysrc`) |
 | `dot_config/hermes/` | Hermes streaming config → `~/.config/hermes/` |
+| `dot_local/share/applications/` | App menu entries ("Reboot to Windows") |
 | `.chezmoitemplates/pc-tv.conf` | `/etc/pc-tv.conf`: `tvTarget` plus that target's webhook details |
 | `.chezmoitemplates/setup-lib.sh` | Shared header of the setup scripts (`set -euo pipefail`, `put`) |
 | `.chezmoiscripts/run_onchange_after_NN-*.sh.tmpl` | One setup script per area, run in `NN` order; each re-runs only when the files hashed in its header (or its config values) change |
@@ -41,6 +42,7 @@ The other target's details stay in the config, so switching back asks nothing.
 | `60-wakeup` | Wake-on-LAN on every ethernet connection; Bluetooth adapter wakeup udev rule |
 | `70-keybind` | Ctrl+Alt+D gamescope -> Plasma |
 | `80-network` | Tailscale, ufw rules |
+| `90-reboot-to-windows` | `reboot-to-windows` and its passwordless sudoers rule |
 
 A file under `system/` is only installed if a script `put`s it - add new ones to the matching
 script and hash them in its header.
@@ -56,7 +58,11 @@ script and hash them in its header.
 - **RGB off** at boot (OpenRGB)
 - **Ctrl+Alt+D** in the gamescope session switches to Plasma
 - **ufw**: Tailscale, plus streaming and SSH from the LAN only
+- **Reboot to Windows**: `reboot-to-windows` sets the firmware's one-time BootNext to Windows
+  Boot Manager and reboots (the next boot is CachyOS again); no password needed, so it works
+  from Steam as a non-Steam game
 
 ## Manual steps after a reinstall
 - `sudo tailscale up --login-server=<headscale URL> --ssh`
 - Re-pair Moonlight clients with Hermes
+- Steam (desktop mode): Add a Game → Add a Non-Steam Game → "Reboot to Windows"

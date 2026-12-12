@@ -1,0 +1,14 @@
+#!/bin/bash
+# Reboot to Windows (one-time BootNext), runnable without a password, e.g. from a Steam
+# shortcut. Re-runs when sudoers.d/reboot-to-windows (rendered below) or this changes:
+# {{ include "system/usr/local/bin/reboot-to-windows" | sha256sum }} reboot-to-windows
+{{ includeTemplate "setup-lib.sh" . }}
+echo "==> Reboot to Windows"
+put 755 /usr/local/bin/reboot-to-windows
+sudoers=$(mktemp)
+trap 'rm -f "$sudoers"' EXIT
+cat >"$sudoers" <<'SUDOERS'
+{{ includeTemplate "reboot-to-windows.sudoers" . -}}
+SUDOERS
+sudo visudo -cf "$sudoers"   # a broken sudoers file would lock out sudo
+sudo install -Dm 440 "$sudoers" /etc/sudoers.d/reboot-to-windows

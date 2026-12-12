@@ -1,0 +1,19 @@
+#!/bin/sh
+# One-time reboot into Windows: sets the firmware's BootNext to "Windows Boot Manager" and
+# reboots. The boot after that goes back to the normal order (Limine). Re-runs itself through
+# sudo, which sudoers.d/reboot-to-windows allows without a password (no arguments only).
+set -eu
+self=/usr/local/bin/reboot-to-windows
+[ "$(id -u)" -eq 0 ] || exec sudo -n "$self"
+
+entries=$(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} Windows Boot Manager.*/\1/p')
+entry=$(printf '%s\n' "$entries" | head -n 1)
+if [ -z "$entry" ]; then
+    echo "reboot-to-windows: no 'Windows Boot Manager' entry in efibootmgr" >&2
+    exit 1
+fi
+if [ "$(printf '%s\n' "$entries" | wc -l)" -gt 1 ]; then
+    echo "reboot-to-windows: several Windows Boot Manager entries, using Boot$entry" >&2
+fi
+efibootmgr --bootnext "$entry" >/dev/null
+systemctl reboot

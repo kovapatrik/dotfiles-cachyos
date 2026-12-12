@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Choose which screen the Game Mode (gamescope) session uses, then (re)start
+# Game Mode on it.
+#
+#   gamemode-display tv     -> LG TV   (HDMI-A-1), desk monitor as fallback
+#   gamemode-display desk   -> monitor (DP-3),     TV as fallback
+#   gamemode-display tv|desk --no-restart   -> only save the choice
+#
+# The choice is saved in ~/.config/environment.d/gaming.conf (survives reboots)
+# and pushed into the running user manager, which outlives session switches
+# because lingering is on.
+
+set -eu
+
+case "${1:-}" in
+    tv)   conn="HDMI-A-1,DP-3" ;;
+    desk) conn="DP-3,HDMI-A-1" ;;
+    *)    echo "usage: $(basename "$0") tv|desk [--no-restart]" >&2; exit 1 ;;
+esac
+
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/gaming.conf"
+if grep -q '^OUTPUT_CONNECTOR=' "$conf" 2>/dev/null; then
+    sed -i "s/^OUTPUT_CONNECTOR=.*/OUTPUT_CONNECTOR=$conn/" "$conf"
+else
+    echo "OUTPUT_CONNECTOR=$conn" >> "$conf"
+fi
+systemctl --user set-environment OUTPUT_CONNECTOR="$conn"
+logger -t gamemode-display "Game Mode output set to $1 ($conn)"
+
+[ "${2:-}" = "--no-restart" ] && exit 0
+
+if systemctl --user -q is-active gamescope-session.service; then
+    # Already in Game Mode: end it the same way "Switch to Desktop" does.
+    # The autologin (Relogin=true, Session=gamescope) brings Game Mode
+    # straight back, now on the chosen screen.
+    pkexec /usr/lib/steamos/steam-set-session gamescope-session.desktop
+    steam -shutdown >/dev/null 2>&1 || true
+    for _ in {1..20}; do pgrep -x steam >/dev/null || break; sleep 1; done
+    systemctl --user stop gamescope-session.target
+else
+    # In Plasma: switch to Game Mode.
+    steamos-session-select gamescope
+fi
