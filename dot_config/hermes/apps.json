@@ -84,18 +84,18 @@
         {
             "name": "Game Mode on Desk Monitor",
             "allow-client-commands": false,
-            "detached": [
-                "systemd-run --user --collect $(HOME)/.local/bin/gamemode-display desk"
-            ],
-            "uuid": "6E0B2D4A-8C1F-4A37-9E52-D3B7F1A0C846"
+            "uuid": "6E0B2D4A-8C1F-4A37-9E52-D3B7F1A0C846",
+            "cmd": "systemd-run --user --collect $(HOME)/.local/bin/gamemode-display desk",
+            "auto-detach": false,
+            "virtual-display": false
         },
         {
             "name": "Game Mode on TV",
             "allow-client-commands": false,
-            "detached": [
-                "systemd-run --user --collect $(HOME)/.local/bin/gamemode-display tv"
-            ],
-            "uuid": "9A3F5C71-2E8D-4B06-B1C4-7D60E9A28F35"
+            "uuid": "9A3F5C71-2E8D-4B06-B1C4-7D60E9A28F35",
+            "cmd": "systemd-run --user --collect $(HOME)/.local/bin/gamemode-display tv",
+            "auto-detach": false,
+            "virtual-display": false
         }
     ],
     "env": {
